@@ -129,7 +129,7 @@
             <label>ハイオク</label>
             <div style="display:flex; gap:6px;">
               <input type="number" step="any" id="stock_hiok" class="nav-input">
-              <input type="number" step="any" id="early_lorry_h" class="nav-input early-field hidden" placeholder="入庫量" enterkeyhint="next">
+              <input type="number" step="any" id="early_lorry_h" class="nav-input early-field hidden" placeholder="入庫量" oninput="syncLorryValues()" enterkeyhint="next">
             </div>
           </div>
 
@@ -138,7 +138,7 @@
             <label>レギュラー</label>
             <div style="display:flex; gap:6px;">
               <input type="number" step="any" id="stock_reg" class="nav-input">
-              <input type="number" step="any" id="early_lorry_r" class="nav-input early-field hidden" placeholder="入庫量" enterkeyhint="next">
+              <input type="number" step="any" id="early_lorry_r" class="nav-input early-field hidden" placeholder="入庫量" oninput="syncLorryValues()" enterkeyhint="next">
             </div>
           </div>
 
@@ -147,7 +147,7 @@
             <label>軽油</label>
             <div style="display:flex; gap:6px;">
               <input type="number" step="any" id="stock_keiyu" class="nav-input">
-              <input type="number" step="any" id="early_lorry_d" class="nav-input early-field hidden" placeholder="入庫量" enterkeyhint="next">
+              <input type="number" step="any" id="early_lorry_d" class="nav-input early-field hidden" placeholder="入庫量" oninput="syncLorryValues()" enterkeyhint="next">
             </div>
           </div>
 
@@ -156,7 +156,7 @@
             <label>灯油</label>
             <div style="display:flex; gap:6px;">
               <input type="number" step="any" id="stock_toyu" class="nav-input">
-              <input type="number" step="any" id="early_lorry_k" class="nav-input early-field hidden" placeholder="入庫量" enterkeyhint="next">
+              <input type="number" step="any" id="early_lorry_k" class="nav-input early-field hidden" placeholder="入庫量" oninput="syncLorryValues()" enterkeyhint="next">
             </div>
           </div>
         </div>
@@ -183,9 +183,39 @@
         <div class="form-group"><label>朝のレギュラー</label><input type="number" step="any" id="m_sales_reg" class="nav-input" enterkeyhint="next"></div>
         <div class="form-group"><label>朝の軽油</label><input type="number" step="any" id="m_sales_keiyu" class="nav-input" enterkeyhint="next"></div>
         <div class="form-group"><label>朝の灯油</label><input type="number" step="any" id="m_sales_toyu" class="nav-input" enterkeyhint="next"></div>
+      </div>
 
-        <!-- ★本日の入庫状況プルダウン -->
-        <div style="margin-top: 14px; border-top: 1px solid var(--border-color); padding-top: 10px;">
+      <div class="card">
+        <div class="card-title" style="border-bottom: 2.5px solid var(--primary-color); padding-bottom: 6px; margin-bottom: 12px;">本日入荷予定 (kL)</div>
+        <div class="form-group">
+          <label>ハイオク</label>
+          <div style="display:flex; gap:6px;">
+            <input type="number" step="any" id="today_lorry_h" class="nav-input" style="width:75px;" placeholder="数量">
+            <select id="today_lorry_h_status" style="width:75px; height:42px; border-radius:10px; border:1px solid #d1d5db; font-weight:600;"><option value="OK">OK</option><option value="遅延">遅延</option></select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>レギュラー</label>
+          <div style="display:flex; gap:6px;">
+            <input type="number" step="any" id="today_lorry_r" class="nav-input" style="width:75px;" placeholder="数量">
+            <select id="today_lorry_r_status" style="width:75px; height:42px; border-radius:10px; border:1px solid #d1d5db; font-weight:600;"><option value="OK">OK</option><option value="遅延">遅延</option></select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>軽油</label>
+          <div style="display:flex; gap:6px;">
+            <input type="number" step="any" id="today_lorry_d" class="nav-input" style="width:75px;" placeholder="数量">
+            <select id="today_lorry_d_status" style="width:75px; height:42px; border-radius:10px; border:1px solid #d1d5db; font-weight:600;"><option value="OK">OK</option><option value="遅延">遅延</option></select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>灯油</label>
+          <div style="display:flex; gap:6px;">
+            <input type="number" step="any" id="today_lorry_k" class="nav-input" style="width:75px;" placeholder="数量">
+            <select id="today_lorry_k_status" style="width:75px; height:42px; border-radius:10px; border:1px solid #d1d5db; font-weight:600;"><option value="OK">OK</option><option value="遅延">遅延</option></select>
+          </div>
+        </div>
+        <div style="margin-top: 10px;">
           <label style="font-size: 0.85rem; font-weight: 600;">本日の入庫状況プルダウン</label>
           <select class="full-width-select nav-input" id="today_lorry_status" onchange="toggleLorryInput('today')">
             <option value="本日のローリー入庫問題ありません。">本日のローリー入庫問題ありません。</option>
@@ -300,6 +330,7 @@
   </div>
 
   <script>
+    // ★小倉SS専用のGASウェブアプリURL
     const GAS_URL = "https://script.google.com/macros/s/AKfycbxpZKNT2m9y-SQjHh-Oid680Uwbzg2s0cOtGCCUc8NvFuNpJNoZH71fnd2LlUf5fLqHZA/exec";
 
     let currentTab = '8h';
@@ -331,8 +362,29 @@
           f.classList.add("hidden");
           f.value = "";
         });
+        ["h", "r", "d", "k"].forEach(type => {
+          document.getElementById(`today_lorry_${type}_status`).value = "OK";
+        });
       }
+      syncLorryValues();
       refreshNavInputs();
+    }
+
+    function syncLorryValues() {
+      if (!earlyLorryMode) return;
+
+      const syncSingle = (earlyId, todayId) => {
+        const val = parseFloat(document.getElementById(earlyId).value) || 0;
+        const todayInput = document.getElementById(todayId);
+        if (val > 0) {
+          todayInput.value = (val / 1000).toFixed(1);
+        }
+      };
+
+      syncSingle("early_lorry_h", "today_lorry_h");
+      syncSingle("early_lorry_r", "today_lorry_r");
+      syncSingle("early_lorry_d", "today_lorry_d");
+      syncSingle("early_lorry_k", "today_lorry_k");
     }
 
     // 📷 写真読み取り処理
@@ -641,6 +693,11 @@
       return (Math.round(val / 100) / 10).toFixed(1);
     }
 
+    const fmt = (id) => {
+      const val = parseFloat(v(id));
+      return isNaN(val) ? "0.0" : (Math.round(val * 10) / 10).toString();
+    };
+
     document.getElementById("reportForm").addEventListener("submit", function(e) {
       e.preventDefault();
 
@@ -685,6 +742,13 @@
       const finalStockRegL = Math.max(0, (parseFloat(v('stock_reg')) || 0) - earlyR);
       const finalStockKeiyuL = Math.max(0, (parseFloat(v('stock_keiyu')) || 0) - earlyD);
       const finalStockToyuL = Math.max(0, (parseFloat(v('stock_toyu')) || 0) - earlyK);
+
+      let todayLorryDetailParts = [];
+      if (v('today_lorry_h') !== '0') todayLorryDetailParts.push(`ハイオク・：${fmt('today_lorry_h')}k(${document.getElementById('today_lorry_h_status').value})`);
+      if (v('today_lorry_r') !== '0') todayLorryDetailParts.push(`レギュラー：${fmt('today_lorry_r')}k(${document.getElementById('today_lorry_r_status').value})`);
+      if (v('today_lorry_d') !== '0') todayLorryDetailParts.push(`軽油・・・：${fmt('today_lorry_d')}k(${document.getElementById('today_lorry_d_status').value})`);
+      if (v('today_lorry_k') !== '0') todayLorryDetailParts.push(`灯油・・・：${fmt('today_lorry_k')}k(${document.getElementById('today_lorry_k_status').value})`);
+      const todayLorryDetailText = todayLorryDetailParts.length > 0 ? todayLorryDetailParts.join("\n") : "";
 
       const totalGasL = (parseFloat(v('cum_hiok')) || 0) + (parseFloat(v('cum_reg')) || 0);
 
@@ -756,6 +820,7 @@
 
       let lineText = "";
       if (currentTab === '8h') {
+        const todayLorryBlock = todayLorryDetailText !== "" ? `\n本日入荷予定：\n${todayLorryDetailText}\n` : "\n";
         lineText = 
 `${storeName}
 
@@ -773,8 +838,7 @@
 朝のレギュラー：${toKlFormatted(v('m_sales_reg'))}
 朝の軽油・・・：${toKlFormatted(v('m_sales_keiyu'))}
 朝の灯油・・・：${toKlFormatted(v('m_sales_toyu'))}
-
-${todayLorryVal}`;
+${todayLorryBlock}${todayLorryVal}`;
 
       } else if (currentTab === '15h') {
         lineText = `${storeName}\n\n${salesText}\n\n${stockText}\n\n明日のローリー\n${lorryText}\n\n${tomLorryVal}${memoPart}`;

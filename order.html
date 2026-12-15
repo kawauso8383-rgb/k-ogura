@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>発注計算</title>
+<link rel="apple-touch-icon" href="https://kawauso8383-rgb.github.io/icon/icon.png.jpg?v=5">
+<style>
+:root{--bg:#f3f4f6;--card:#fff;--ink:#1f2937;--mut:#6b7280;--line:#e5e7eb;--acc:#10b981;--accd:#047857;--hi:#ffe600;--reg:#e06666;--dsl:#b6d7a8;--ker:#4a86e8;--red:#dc2626}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+.wrap{max-width:720px;margin:0 auto;padding:0 12px}
+h1,h2,h3{margin:0;line-height:1.2}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid #d1d5db;border-radius:10px;padding:8px 10px;width:100%;min-height:44px}
+input:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:0;padding:0 16px;font-weight:700}
+.mut{color:var(--mut);font-size:14px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.ct{font-size:17px;font-weight:700;border-bottom:2.5px solid var(--acc);padding-bottom:6px;margin-bottom:12px}
+details.card>summary{list-style:none;cursor:pointer;font-size:17px;font-weight:700;display:flex;justify-content:space-between;align-items:center;min-height:32px}
+details.card>summary::after{content:"開く ▾";font-size:13px;color:var(--acc)}
+details.card[open]>summary::after{content:"閉じる ▴"}
+details.card[open]>summary{border-bottom:2.5px solid var(--acc);padding-bottom:6px;margin-bottom:12px}
+.ghost{background:#fff;color:var(--acc);border:1.5px solid var(--acc)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;border:1px solid rgba(0,0,0,.12)}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{padding:16px 0 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+header h1{font-size:20px}
+#sync{font-size:13px;color:var(--accd);margin:0 0 12px;background:#ecfdf5;border-radius:10px;padding:8px 12px}
+
+.res h2.big{font-size:20px;font-weight:700}
+#sub{margin:4px 0 0}
+.scroll{overflow-x:auto}
+.ot{width:100%;border-collapse:collapse;margin-top:12px;font-size:17px;text-align:center;font-variant-numeric:tabular-nums}
+.ot th{font-size:12px;white-space:nowrap;padding:7px 2px;font-weight:700;border:1px solid var(--line)}
+.ot td{padding:8px 3px;border:1px solid var(--line);font-weight:700}
+.ot td:first-child{color:var(--red)}
+.ot tr.sum td{background:#f9fafb;color:var(--ink)}
+.ot td.t{color:var(--red)}
+.ot td.bad{background:#fee2e2}
+.ot tr.man td{background:#fffbeb}
+.ot td small{display:block;font-size:10px;color:#b45309}
+.ot .cell{width:100%;min-height:40px;padding:4px 0;border:1px dashed #d1d5db;border-radius:8px;text-align:center;font-weight:700;font-size:17px;background:transparent}
+.ot .cell:focus{border-style:solid;border-color:var(--acc);background:#fff}
+.ot select.slot{width:auto;min-height:36px;padding:2px 6px;border:0;font-weight:700;font-size:14px;-webkit-appearance:none;appearance:none;text-align:center}
+.slot{display:inline-block;border-radius:8px;padding:1px 10px;font-size:14px}
+.slot.am{background:#dbeafe;color:#1d4ed8}.slot.pm{background:#fee2e2;color:#b91c1c}
+.acts{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px;margin-top:14px}
+.line{background:#06c755;color:#fff;box-shadow:0 4px 6px -1px rgba(6,199,85,.3)}
+.copy{background:#fff;color:var(--ink);border:1px solid #d1d5db}
+#copied{display:block;margin-top:6px;white-space:pre-line}
+.tot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+.tot div{background:var(--bg);border-radius:10px;padding:6px 8px;font-size:11px;color:var(--mut);white-space:nowrap}
+.tot b{display:block;font-size:16px;color:var(--ink)}
+.warn{background:#fee2e2;border-radius:10px;padding:10px 12px;margin-top:10px;color:#991b1b;font-size:14px;font-weight:700}
+
+.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;align-items:end}
+.top label{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:600}
+#endNote,#pnote{margin:8px 0 0}
+
+.tanks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tanks label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.sample{font-size:13px;color:var(--mut);margin:8px 0 0}
+.fx{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+.fx th{font-weight:600;color:var(--mut);text-align:start;padding:2px 3px}
+.fx td{padding:3px}
+.fx input{padding:6px;min-height:40px;text-align:center}
+
+.day{margin-top:14px}
+.day h3{font-size:16px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.day h3 small{font-weight:400;font-size:12px;color:var(--mut);flex-basis:100%}
+.tag{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:#fef3c7;color:#92400e}
+.cards{display:grid;gap:8px;margin-top:8px}
+.cards .card{margin:0;padding:12px;border:1.5px solid var(--acc);box-shadow:none}
+.idle{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mut);padding:2px 4px}
+.ch{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:baseline}
+.ch .when{font-size:13px;color:var(--mut)}
+.ch .when b{color:var(--ink);font-size:16px;margin-right:6px}
+.truck{font-weight:700;font-size:16px;color:var(--accd)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.chip{border-radius:999px;padding:2px 10px;font-weight:700;font-size:14px}
+.bars{display:grid;gap:5px;margin-top:8px}
+.br{display:grid;grid-template-columns:5em minmax(0,1fr) auto;gap:8px;align-items:center;font-size:12px}
+.trk{position:relative;height:10px;background:#eef0f3;border-radius:5px;overflow:hidden}
+.trk i{position:absolute;inset:0 auto 0 0;border-radius:5px}
+.trk i.a{opacity:.4}
+.note{margin:6px 0 0;font-size:13px;color:var(--red);font-weight:600}
+
+.cal{display:grid;gap:6px;margin-top:10px}
+.cr{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0}
+.cr .dl{font-size:14px;font-weight:600}
+.cr .dl small{display:block;font-size:11px;color:var(--accd)}
+.tg{display:flex;flex-wrap:wrap;gap:6px}
+.tg button{min-height:38px;padding:0 10px;font-size:13px;background:#fff;color:var(--mut);border:1px solid #d1d5db;font-weight:600}
+.tg button[aria-pressed=true]{background:#fef3c7;color:#92400e;border-color:#f59e0b}
+.tg button.nd[aria-pressed=true]{background:#fee2e2;color:#991b1b;border-color:#f87171}
+.sg .card label{display:grid;grid-template-columns:minmax(0,1fr) 6.5em;gap:8px;align-items:center;font-size:14px;margin-bottom:8px}
+.sg h2{font-size:15px;margin:4px 0 8px}
+.mt{width:100%;border-collapse:collapse;font-size:13px}
+.mt th{font-weight:600;color:var(--mut);text-align:start;padding:2px 3px}
+.mt td{padding:2px 3px}
+.mt input{padding:5px 6px;min-height:38px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>⛽️ <select id="storeSel" aria-label="店舗" style="width:auto;min-height:40px;padding:2px 8px;font-size:18px;font-weight:700;border:1.5px solid var(--acc);border-radius:10px;background:#ecfdf5;color:var(--accd)"></select> 発注計算</h1>
+  <button class="ghost" id="reload">🔄 シートから読み直す</button>
+</header>
+<p id="sync">シートから読み込み中…</p>
+
+<section class="card res">
+  <h2 class="big" id="headline">計算中…</h2>
+  <p class="mut" id="sub"></p>
+  <div class="scroll"><table class="ot" id="ot"></table></div>
+  <p class="mut" style="margin:6px 0 0">数字や時間帯はタップして直せます。直すと、その後の日の分も合わせて計算し直します。</p>
+  <button class="ghost" id="ovReset" hidden style="margin-top:8px;width:100%">↩︎ 自動計算に戻す</button>
+  <button class="line" id="toForm" style="width:100%;margin-top:14px;background:var(--acc);box-shadow:none">📮 全店舗オーダーフォームに送る</button>
+  <div class="acts" style="margin-top:8px">
+    <button class="copy" id="line" style="color:#06c755;border-color:#06c755">💬 LINEで送る</button>
+    <button class="copy" id="copy">コピー</button>
+  </div>
+  <span class="mut" id="copied"></span>
+  <div id="warns"></div>
+  <div class="tot" id="tot"></div>
+</section>
+
+<section class="card">
+  <div class="ct">発注の条件</div>
+  <div class="top">
+    <label>在庫を測った時刻<input type="time" id="now"></label>
+    <label>どの日の分まで<input type="date" id="end"></label>
+    <button class="ghost" id="endAuto">次の発注日までに戻す</button>
+  </div>
+  <p class="mut" id="endNote"></p>
+  <div class="top" style="margin-top:12px">
+    <label>仕入れ値<select id="pdir"><option value="">変更なし</option><option value="up">上がる</option><option value="down">下がる</option></select></label>
+    <label>変わる日<input type="date" id="pdate"></label>
+    <label id="pdaysl">何日前から多めに<input id="pdays" inputmode="decimal"></label>
+  </div>
+  <p class="mut" id="pnote"></p>
+</section>
+
+<details class="card" id="stockd">
+  <summary>在庫と今日の入荷（確認・修正）</summary>
+  <p class="mut" style="margin:0 0 10px">kLで入力（5,610のようにLで入れても自動でkLに直します）</p>
+  <div class="tanks" id="tanks"></div>
+  <p class="sample" id="sampleNote">例の数字が入っています。</p>
+  <h3 style="font-size:15px;margin-top:16px">今日すでに決まっている入荷（kL）</h3>
+  <div id="fixed"></div>
+</details>
+
+<details class="card">
+  <summary>便ごとの在庫の動き</summary>
+  <div id="days"></div>
+</details>
+
+<details class="card" id="cald">
+  <summary>カレンダー（祝日・年末年始）</summary>
+  <p class="mut" style="margin:0">「休日」は土日と同じく1.5倍売れる日。「発注休み」の日は発注できないので発注日が後ろにずれます。「配送なし」の日はその前の便で多めに入れます。</p>
+  <div class="cal" id="cal"></div>
+</details>
+
+<details class="card" id="setd">
+  <summary>設定</summary>
+  <div class="sg">
+    <div class="card" style="box-shadow:none;padding:0">
+      <h2>発注の曜日</h2>
+      <p class="mut" style="margin:0 0 8px">基本は月・水・金。祝日や発注休みに当たると次の平日にずれます。自分の休みの曜日は、その前の発注でまとめて計算します。</p>
+      <label>自分の休みの曜日<select id="myOff"></select></label>
+      <h2 style="margin-top:14px">計算のルール</h2>
+      <div id="rules"></div>
+      <h2 style="margin-top:14px">使う便と到着時刻（時）</h2>
+      <p class="mut" style="margin:0 0 8px">ふだんはAMとPMだけ。年末など足りないときは朝一やラストもオンに。</p>
+      <div id="slotset"></div>
+      <h2 style="margin-top:14px">時間帯ごとの売れ方（%）</h2>
+      <p class="mut" style="margin:0 0 8px">店のデータ（15時〜翌8時で約62%、8時〜15時で約38%）に合わせてあります。</p>
+      <div id="shareset"></div>
+      <h2 style="margin-top:14px">月別販売量（kL）</h2>
+      <p class="mut" style="margin:0 0 8px">シートの「月別累計」から自動で読み込みます。ガソリンと軽油は先月、灯油は去年の同じ月を使います。</p>
+      <table class="mt"><thead><tr><th>月</th><th>ガソリン</th><th>軽油</th><th>灯油</th></tr></thead><tbody id="months"></tbody></table>
+      <p class="mut">ローリーは16kL・20kL・24kL、1便2台まで。油種ごとに2kL単位（最低2kL）。</p>
+      <button class="ghost" id="reset" style="margin-top:8px">設定を最初に戻す</button>
+    </div>
+  </div>
+</details>
+</div>
+<script>
+{
+// ===== 店舗ごとの設定（タンク：[名前, 油種, 最大kL, 最低kL]）=====
+const STORES={
+  '京都南SS':{key:'kyotominami-order-v1',hiShare:8.4,
+    gas:'https://script.google.com/macros/s/AKfycbyFiH5MHcUzcsXyqcG6wnb23PQ3R6S27pkCvru5VSnazxO-NMYu2Lekltrxt0dWPaUQ/exec',
+    tanks:[['No.1 ハイオク','hi',11.3,0.3],['No.2 レギュラー','reg',11.3,0.3],['No.3 レギュラー','reg',11.3,0.3],['No.4 レギュラー','reg',11.3,0.3],['No.5 レギュラー','reg',11.3,0.3],['No.6 軽油','dsl',11.3,0.3],['No.7 灯油','ker',11.3,0.3]]},
+  '小倉SS':{key:'kyotominami-order-v1-小倉SS',hiShare:5.5,mon:{},
+    gas:'https://script.google.com/macros/s/AKfycbxpZKNT2m9y-SQjHh-Oid680Uwbzg2s0cOtGCCUc8NvFuNpJNoZH71fnd2LlUf5fLqHZA/exec',
+    tanks:[['ハイオク','hi',11,1],['レギュラー','reg',44,1],['軽油','dsl',11,1],['灯油','ker',22,1]]}
+};
+let CUR='京都南SS';try{const c=localStorage.getItem('order-store');if(c&&STORES[c])CUR=c}catch(e){}
+const CFG=STORES[CUR],KEY=CFG.key;
+const TANKS=CFG.tanks.map((t,i)=>({no:i+1,n:t[0],p:t[1],max:t[2],min:t[3]}));
+const P=[{k:'hi',n:'ハイオク',c:'var(--hi)',tc:'#7a5b00'},{k:'reg',n:'レギュラー',c:'var(--reg)',tc:'#fff'},{k:'dsl',n:'軽油',c:'var(--dsl)',tc:'#1f4d12'},{k:'ker',n:'灯油',c:'var(--ker)',tc:'#fff'}];
+P.forEach(p=>p.t=TANKS.filter(t=>t.p===p.k).map(t=>t.no));
+const TN={},TC={};TANKS.forEach(t=>{TN[t.no]=t.n;TC[t.no]=P.find(p=>p.k===t.p).c});
+const BANDS=[0,6,12,17,20,24];
+const BANDN=['0〜6時','6〜12時','12〜17時','17〜20時','20〜24時'];
+const WD='日月火水木金土';
+const TRUCKS=[[16,'16kL×1台',1],[20,'20kL×1台',1],[24,'24kL×1台',1],[32,'16kL×2台',2],[36,'16kL＋20kL',2],[40,'20kL×2台',2],[44,'20kL＋24kL',2],[48,'24kL×2台',2]];
+const HOL=new Set(['2027-1-1','2027-1-11','2027-2-11','2027-2-23','2027-3-21','2027-3-22','2027-4-29','2027-5-3','2027-5-4','2027-5-5','2027-7-19','2027-8-11','2027-9-20','2027-9-23','2027-10-11','2027-11-3','2027-11-23']);
+const DEF={
+  mon:{'2025-1':[621.4,54.3,81.0],'2025-2':[616.4,50.8,85.9],'2025-3':[688.2,60.6,41.4],'2025-4':[669.9,62.7,9.6],'2025-5':[700.9,60.5,2.7],'2025-6':[681.4,58.5,1.2],'2025-7':[763.2,63.5,0.4],'2025-8':[788.8,61.2,0.5],'2025-9':[680.2,57.9,1.6],'2025-10':[649.5,53.7,13.8],'2025-11':[687.7,51.3,45.6],'2025-12':[753.5,54.9,83.7],
+    '2026-1':[677.8,48.9,101.9],'2026-2':[625.5,46.5,78.7],'2026-3':[698.5,59.0,44.8],'2026-4':[593.9,59.8,6.4],'2026-5':[685.8,59.1,2.1],'2026-6':[693.8,53.9,0.9],'2026-7':[840.3,60.1,0.8],'2026-8':[912.9,61.7,0.7],'2026-9':[786.5,54,1.7],'2026-10':[778.1,53.3,8.9],'2026-11':[754.6,51.8,42.7]},
+  hiShare:CFG.hiShare,wk:1.5,safety:0,upPct:90,lowPct:20,tmax:11.3,tmin:0.3,myOff:3,
+  slots:[{n:'朝一',h:6,use:false},{n:'AM',h:12,use:true},{n:'PM',h:17,use:true},{n:'ラスト',h:20,use:false}],
+  shares:[6,30,30,20,14]
+};
+const SAMPLE=CUR==='京都南SS'?{1:6.5,2:8.2,3:7.6,4:8.9,5:8.4,6:6.4,7:7.1}:Object.fromEntries(TANKS.map(t=>[t.no,+(t.max*.5).toFixed(1)]));
+if(CFG.mon)DEF.mon=JSON.parse(JSON.stringify(CFG.mon));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const ymd=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const md=d=>`${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`;
+const f1=x=>(Math.round(x*10)/10).toFixed(1);
+const kn=x=>Math.abs(x-Math.round(x))<1e-9?String(Math.round(x)):f1(x);
+const $=id=>document.getElementById(id);
+
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+if(!S||typeof S!=='object')S={};
+S.set=Object.assign(clone(DEF),S.set||{});
+if(!S.stock){S.stock=clone(SAMPLE);S.sample=true}
+const base=new Date();base.setHours(0,0,0,0);
+if(S.price&&S.price.date){const[y,m,dd]=S.price.date.split('-').map(Number);if(new Date(y,m-1,dd)<=base)S.price={dir:'',date:'',days:1}}
+if(S.fixedDate!==ymd(base)){S.fixed={};S.fixedDate=ymd(base);S.end=null}
+S.ov=S.ov||{};for(const k in S.ov){const[y,m,d]=k.split('|')[0].split('-').map(Number);if(new Date(y,m-1,d)<=base)delete S.ov[k]}
+S.days=S.days||{};delete S.off;
+S.set.slots.forEach((x,i)=>{if(!('use' in x))x.use=DEF.slots[i].use});
+if(S.v!==2){S.set.safety=0;S.v=2}
+if(!S.set.mon||Array.isArray(S.set.gas)){S.set.mon=clone(DEF.mon);delete S.set.gas;delete S.set.dsl;delete S.set.ker}
+if(S.v3!==4){const old={'2026-7':0.7,'2026-8':0.9,'2026-9':655.1,'2026-10':228.9};for(const k in old){const row=S.set.mon[k];if(row&&+row[2]===old[k])row[2]=DEF.mon[k][2]}S.v3=4}
+if(S.v2!==3){if(S.set.shares.join()==='4,36,32,18,10')S.set.shares=clone(DEF.shares);S.v2=3}
+S.price=S.price||{dir:'',date:'',days:1};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const dayDate=i=>{const d=new Date(base);d.setDate(d.getDate()+i);return d};
+const isWeekend=d=>d.getDay()===0||d.getDay()===6;
+function fl(i){
+  const d=dayDate(i),k=ymd(d),f=S.days[k]||{};
+  return {off:'off' in f?f.off:(isWeekend(d)||HOL.has(k)),hol:HOL.has(k),noOrd:!!f.noOrd,noDel:!!f.noDel};
+}
+const kl=v=>{v=parseFloat(String(v).replace(/,/g,''));if(!isFinite(v))return 0;return v>100?v/1000:v};
+
+// 発注日：月水金。祝日・発注休みなら次の平日へ。自分の休みの曜日はとばす。
+function orderDays(limit){
+  const s=S.set,res=new Set();
+  const ok=i=>{const w=dayDate(i).getDay(),f=fl(i);return w>=1&&w<=5&&!f.off&&!f.noOrd};
+  for(let b=0;b<=limit;b++){
+    const w=dayDate(b).getDay();
+    if(![1,3,5].includes(w)||w===+s.myOff)continue;
+    let t=b;while(!ok(t)&&t<b+10)t++;
+    if(dayDate(t).getDay()!==+s.myOff)res.add(t);
+  }
+  return res;
+}
+const nextOrder=()=>{const od=orderDays(40);for(let i=1;i<=40;i++)if(od.has(i))return i;return 2};
+function endIdx(){
+  if(S.end){const[y,m,d]=S.end.split('-').map(Number);const i=Math.round((new Date(y,m-1,d)-base)/864e5);if(i>=1&&i<=60)return i}
+  return nextOrder();
+}
+
+const ovKey=(day,i)=>ymd(dayDate(day))+'|'+i;
+let memo={};
+// その月の数字がなければ、いちばん近い過去の月を使う
+function srcKey(d){
+  let y=d.getFullYear(),m=d.getMonth()+1;
+  for(let n=0;n<36;n++){const r=S.set.mon[y+'-'+m];if(r&&r.some(x=>+x>0))return[y,m];m--;if(!m){m=12;y--}}
+  const ks=Object.keys(S.set.mon).sort((a,b)=>{const[p,q]=a.split('-').map(Number),[u,w]=b.split('-').map(Number);return(u*12+w)-(p*12+q)});
+  if(!ks.length)return[d.getFullYear(),d.getMonth()+1];
+  return ks[0].split('-').map(Number);
+}
+function daily(pk,i){
+  const key=pk+i;if(key in memo)return memo[key];
+  const s=S.set,d=dayDate(i),y=d.getFullYear(),m=d.getMonth();
+  const src=pk==='ker'?new Date(y-1,m,1):new Date(y,m-1,1);
+  const k=srcKey(src),sy=k[0],sm=k[1]-1,row=s.mon[sy+'-'+(sm+1)],dim=new Date(sy,sm+1,0).getDate();
+  let we=0;for(let x=1;x<=dim;x++)if(isWeekend(new Date(sy,sm,x)))we++;
+  const c=pk==='ker'?2:pk==='dsl'?1:0,v=+(row||[])[c]||0;
+  const M=pk==='hi'?v*s.hiShare/100:pk==='reg'?v*(1-s.hiShare/100):v;
+  const r=M/((dim-we)+we*s.wk);
+  return memo[key]=r*(fl(i).off?s.wk:1);
+}
+function sales(pk,t1,t2){
+  if(t2<=t1)return 0;
+  const sh=S.set.shares,tot=sh.reduce((a,b)=>a+(+b||0),0)||1;
+  let s=0;
+  for(let day=Math.floor(t1/24);day*24<t2;day++){
+    const dv=daily(pk,day);
+    for(let b=0;b<5;b++){
+      const a=day*24+BANDS[b],e=day*24+BANDS[b+1],ov=Math.min(e,t2)-Math.max(a,t1);
+      if(ov>0)s+=dv*((+sh[b]||0)/tot)*ov/(BANDS[b+1]-BANDS[b]);
+    }
+  }
+  return s;
+}
+function priceIdx(){const pr=S.price;if(!pr.dir||!pr.date)return null;const[y,m,dd]=pr.date.split('-').map(Number);const i=Math.round((new Date(y,m-1,dd)-base)/864e5);return i>=1?i:null}
+function pmode(day,t){const D=priceIdx();if(D===null||t>=D*24)return null;if(S.price.dir==='down')return 'down';return day>=D-Math.max(1,+S.price.days||1)?'up':null}
+const nowH=()=>{const v=$('now').value||'15:00';const[h,m]=v.split(':').map(Number);return h+(m||0)/60};
+
+function plan(){
+  memo={};
+  const s=S.set,now=nowH(),E=endIdx(),cap={},min={},st={};
+  P.forEach(p=>{const tk=TANKS.filter(t=>t.p===p.k);cap[p.k]=tk.reduce((a,t)=>a+t.max,0);min[p.k]=tk.reduce((a,t)=>a+t.min,0);st[p.k]=p.t.reduce((a,t)=>a+kl(S.stock[t]),0)});
+  const sl=[];
+  for(let day=0;day<=E+10;day++){
+    if(fl(day).noDel)continue;
+    s.slots.forEach((x,i)=>{const t=day*24+(+x.h);if(t<=now)return;const fx=day===0&&P.some(p=>kl((S.fixed[i]||{})[p.k])>0);const ov=day>=1&&day<=E&&S.ov[ovKey(day,i)];if(!x.use&&!fx&&!ov)return;sl.push({day,i,t,n:x.n,mode:day===0?'fixed':day<=E?'auto':'look'})});
+  }
+  const out=[],warns=[];let tPrev=now;
+  sl.forEach((x,j)=>{
+    if(x.mode==='look')return;
+    const tNext=j+1<sl.length?sl[j+1].t:(E+11)*24;
+    P.forEach(p=>st[p.k]-=sales(p.k,tPrev,x.t));
+    const arr={...st},note=[];let ord={hi:0,reg:0,dsl:0,ker:0},truck=null,manual=false;
+    const ov=x.mode==='auto'?S.ov[ovKey(x.day,x.i)]:null;
+    if(ov){
+      manual=true;P.forEach(p=>{ord[p.k]=+ov[p.k]||0;if(ord[p.k]&&st[p.k]+ord[p.k]>cap[p.k]+1e-6)note.push(`${p.n}がタンクに入りきらない見込み（空き ${f1(cap[p.k]-st[p.k])}kL）`)});
+      const sum=P.reduce((a,p)=>a+ord[p.k],0);
+      if(sum>0){truck=[sum,`手動 ${kn(sum)}kL`,sum>24?2:1];if(!TRUCKS.some(c=>c[0]===sum))note.push('合計がローリーの量（16・20・24kL、2台なら32〜48kL）に合っていません');if(P.some(p=>ord[p.k]%2))note.push('2kL単位になっていない油種があります')}
+    }else if(x.mode==='fixed'){
+      const fx=S.fixed[x.i]||{};
+      P.forEach(p=>{ord[p.k]=kl(fx[p.k]);if(ord[p.k]&&st[p.k]+ord[p.k]>cap[p.k]+1e-6)note.push(`${p.n}がタンクに入りきらない見込み（空き ${f1(cap[p.k]-st[p.k])}kL）`)});
+    }else{
+      const sp={},rq={},need={};let any=false;
+      const pm=pmode(x.day,x.t);
+      // 上限の目安（値上げ前は満タンまで）と、下限の目安
+      const upR=pm==='up'?1:Math.min(1,Math.max(.3,(+s.upPct||100)/100)),lowR=Math.max(0,Math.min(.8,(+s.lowPct||0)/100));
+      const room=(k,c)=>Math.max(0,Math.floor((c-st[k])/2+1e-9)*2);
+      P.forEach(p=>{
+        sp[p.k]=room(p.k,cap[p.k]*upR);
+        const floor=Math.max(min[p.k],cap[p.k]*lowR);
+        const lack=floor+daily(p.k,x.day)*s.safety+sales(p.k,x.t,tNext)-st[p.k];
+        need[p.k]=lack>0.05;rq[p.k]=0;
+        if(need[p.k]){any=true;let q=Math.max(2,Math.ceil(lack/2-1e-9)*2);
+          if(q>sp[p.k]){const hard=room(p.k,cap[p.k]);
+            if(q<=hard){sp[p.k]=q;note.push(`${p.n}は上限の目安（${Math.round(upR*100)}%）を少し超えます`)}
+            else{sp[p.k]=hard;q=hard;note.push(`${p.n}は空きが足りず ${hard}kL まで`)}}
+          rq[p.k]=q}
+      });
+      if(any&&P.reduce((a,p)=>a+sp[p.k],0)<16){P.forEach(p=>sp[p.k]=room(p.k,cap[p.k]));note.push(`ローリーの最小量（16kL）に合わせるため、上限の目安を超えて入れます`)}
+      const spT0=P.reduce((a,p)=>a+sp[p.k],0);
+      if(pm==='up'&&spT0>=16)any=true;
+      if(pm==='up')note.push('値上げ前なので、入るだけ多めに入れています');
+      if(pm==='down'&&any)note.push('値下げ前なので、必要な分だけ小さめのローリーで');
+      if(any){
+        const spT=P.reduce((a,p)=>a+sp[p.k],0);let tot=P.reduce((a,p)=>a+rq[p.k],0);
+        if(spT<16){note.push(`タンクの空きが合計 ${spT}kL で16kLに足りないため、この便は入れられません`)}
+        else{
+          const C=(pm==='up'?[...TRUCKS].reverse().find(c=>c[0]>=tot&&c[0]<=spT):pm==='down'?TRUCKS.find(c=>c[0]>=tot&&c[0]<=spT):([...TRUCKS].filter(c=>c[2]===1).reverse().find(c=>c[0]>=tot&&c[0]<=spT)||TRUCKS.find(c=>c[0]>=tot&&c[0]<=spT)))||[...TRUCKS].reverse().find(c=>c[0]<=spT);
+          const cov=k=>(st[k]+rq[k])/Math.max(daily(k,x.day),0.01);
+          while(tot>C[0]){const k=P.map(p=>p.k).filter(k=>rq[k]>0).sort((a,b)=>cov(b)-cov(a))[0];rq[k]-=2;tot-=2}
+          if(P.some(p=>need[p.k]&&rq[p.k]===0))note.push('ローリーの量の都合で必要量に届かない油種があります');
+          while(tot<C[0]){const c=P.map(p=>p.k).filter(k=>sp[k]-rq[k]>=2).sort((a,b)=>cov(a)-cov(b))[0];if(!c)break;rq[c]+=2;tot+=2}
+          ord=rq;truck=C;
+        }
+      }
+    }
+    P.forEach(p=>{st[p.k]+=ord[p.k];if(arr[p.k]<min[p.k])warns.push(`${md(dayDate(x.day))} ${x.n}便の前に${p.n}が最低在庫（${f1(min[p.k])}kL）を割る見込み`)});
+    out.push({x,arr,ord,after:{...st},truck,note,manual});
+    tPrev=x.t;
+  });
+  return {out,warns,cap,E};
+}
+
+function renderTanks(){
+  $('tanks').innerHTML=TANKS.map(x=>x.no).map(t=>`<label><span><i class="dot" style="background:${TC[t]}"></i>${TN[t]}<small style="color:var(--mut);font-weight:400">（最大${TANKS[t-1].max}）</small></span><input inputmode="decimal" data-tank="${t}" value="${S.stock[t]??''}"></label>`).join('');
+  $('sampleNote').hidden=!S.sample;
+}
+function renderFixed(){
+  const now=nowH(),rows=S.set.slots.map((x,i)=>({x,i})).filter(o=>+o.x.h>now);
+  if(!rows.length||fl(0).noDel){$('fixed').innerHTML='<p class="mut">今日の便はもうありません。</p>';return}
+  $('fixed').innerHTML=`<table class="fx"><thead><tr><th>便</th>${P.map(p=>`<th>${p.n}</th>`).join('')}</tr></thead><tbody>${rows.map(o=>`<tr><td>${o.x.n}</td>${P.map(p=>`<td><input inputmode="decimal" data-fx="${o.i}" data-p="${p.k}" value="${(S.fixed[o.i]||{})[p.k]??''}"></td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function renderSettings(){
+  const s=S.set;
+  const rows=[];{let y=base.getFullYear(),m=base.getMonth();if(!m){m=12;y--}while(y>2025||(y===2025&&m>=1)){rows.push(y+'-'+m);m--;if(!m){m=12;y--}}}
+  rows.forEach(k=>{if(!s.mon[k])s.mon[k]=['','','']});
+  $('months').innerHTML=rows.map(k=>{const[y,m]=k.split('-');return `<tr><td style="white-space:nowrap">${y}年${m}月</td>${[0,1,2].map(c=>`<td><input inputmode="decimal" data-mon="${k}" data-c="${c}" value="${s.mon[k][c]}"></td>`).join('')}</tr>`}).join('');
+  const R=[['hiShare','ガソリンのうちハイオクの割合（%）'],['wk','土日・休日の倍率'],['safety','残しておく在庫（その日の販売量の何日分）'],['upPct','入れたあとの上限の目安（満タンの何%）'],['lowPct','切らさない下限の目安（満タンの何%）']];
+  $('rules').innerHTML=R.map(([k,l])=>`<label>${l}<input inputmode="decimal" data-set="${k}" value="${s[k]}"></label>`).join('');
+  $('slotset').innerHTML=s.slots.map((x,i)=>`<label><span><input type="checkbox" data-use="${i}"${x.use?' checked':''} style="width:22px;min-height:22px;height:22px;vertical-align:middle;margin-right:8px;accent-color:var(--acc)">${x.n}の便を使う</span><input inputmode="decimal" data-slot="${i}" value="${x.h}"></label>`).join('');
+  $('shareset').innerHTML=BANDN.map((n,i)=>`<label>${n}<input inputmode="decimal" data-share="${i}" value="${s.shares[i]}"></label>`).join('');
+  $('myOff').innerHTML=['なし',...'月火水木金'].map((n,i)=>`<option value="${i?i:-1}"${(i?i:-1)===+s.myOff?' selected':''}>${n}</option>`).join('');
+}
+function renderCal(){
+  const od=orderDays(40),E=endIdx();
+  $('cal').innerHTML=Array.from({length:35},(_,i)=>{
+    const d=dayDate(i),f=fl(i),k=ymd(d);
+    const tags=[i===0?'今日':'',od.has(i)?'発注日':'',i===E?'ここまで計算':'',f.hol?'祝日':''].filter(Boolean).join('・');
+    return `<div class="cr"><span class="dl">${md(d)}<small>${tags}</small></span><span class="tg">
+      <button data-day="${k}" data-f="off" aria-pressed="${f.off}">休日</button>
+      <button data-day="${k}" data-f="noOrd" aria-pressed="${f.noOrd}">発注休み</button>
+      <button class="nd" data-day="${k}" data-f="noDel" aria-pressed="${f.noDel}">配送なし</button></span></div>`;
+  }).join('');
+}
+function renderEnd(){
+  const E=endIdx();$('end').value=iso(dayDate(E));
+  const auto=!S.end;
+  $('endNote').textContent=`今日が発注日として、明日 ${md(dayDate(1))} 〜 ${md(dayDate(E))} の分を計算${auto?'（次の発注日まで）':'（手動で指定）'}。`;
+}
+
+let lastText='';
+function renderResult(){
+  const {out,warns,cap,E}=plan();
+  window._lastOut=out;
+  const auto=out.filter(o=>o.x.mode==='auto'&&o.truck);
+  $('ovReset').hidden=!Object.keys(S.ov).length;
+  const trucks=auto.reduce((a,o)=>a+o.truck[2],0);
+  $('headline').textContent=auto.length?`${md(dayDate(1))}〜${md(dayDate(E))}分：${auto.length}便・ローリー${trucks}台`:`${md(dayDate(1))}〜${md(dayDate(E))}分：発注は不要`;
+  $('sub').textContent=`在庫 ${$('now').value||'15:00'} 時点から計算。`;
+  const hd=[['日付','#fff','#1f2937'],...P.map(p=>[p.n,p.c,p.tc]),['数量','#fff','#dc2626'],['時間帯','#fff','#1f2937']];
+  const sumP=k=>auto.reduce((a,o)=>a+o.ord[k],0),tq=o=>P.reduce((a,p)=>a+o.ord[p.k],0);
+  $('ot').innerHTML=`<thead><tr>${hd.map(([n,c,t])=>`<th style="background:${c};color:${t}">${n}</th>`).join('')}</tr></thead><tbody>${auto.map(o=>{const d=dayDate(o.x.day),k=ovKey(o.x.day,o.x.i),bad=o.manual&&o.note.length;return `<tr class="${o.manual?'man':''}"><td>${d.getDate()}(${WD[d.getDay()]})${o.manual?'<small>手動</small>':''}</td>${P.map(p=>`<td><input class="cell" inputmode="numeric" data-ov="${k}" data-p="${p.k}" value="${o.ord[p.k]?kn(o.ord[p.k]):''}" aria-label="${p.n}"></td>`).join('')}<td class="t${bad?' bad':''}">${kn(tq(o))}</td><td><select class="slot ${o.x.n==='AM'?'am':'pm'}" data-ovslot="${k}" aria-label="時間帯">${S.set.slots.map((sl,i)=>sl.use||i===o.x.i?`<option value="${i}"${i===o.x.i?' selected':''}>${sl.n}</option>`:'').join('')}</select></td></tr>`}).join('')}<tr class="sum"><td>計</td>${P.map(p=>`<td>${kn(sumP(p.k))}</td>`).join('')}<td class="t">${kn(P.reduce((a,p)=>a+sumP(p.k),0))}</td><td></td></tr></tbody>`;
+  $('tot').innerHTML=P.map(p=>`<div><span><i class="dot" style="background:${p.c}"></i>${p.n}</span><b>${f1(Array.from({length:E},(_,i)=>daily(p.k,i+1)).reduce((a,b)=>a+b,0))}kL</b>売れる予測</div>`).join('');
+  $('warns').innerHTML=warns.map(w=>`<div class="warn">${w}</div>`).join('');
+  const byDay={};out.forEach(o=>(byDay[o.x.day]=byDay[o.x.day]||[]).push(o));
+  let html='';
+  for(let day=0;day<=E;day++){
+    const f=fl(day),d=dayDate(day),list=byDay[day]||[];
+    if(day===0&&!list.length)continue;
+    const PD=priceIdx(),pmd=day>=1?pmode(day,day*24):null;
+    const tg=[day===0?'今日（確定分）':'',f.off?'休日':'',f.noDel?'配送なし':'',pmd==='up'?'値上げ前・多め':'',pmd==='down'?'値下げ前・少なめ':'',day===PD?'仕入れ値変更日':''].filter(Boolean).map(t=>`<span class="tag">${t}</span>`).join('');
+    html+=`<div class="day"><h3>${md(d)} ${tg}<small>予測 レギュラー${f1(daily('reg',day))}・ハイオク${f1(daily('hi',day))}・軽油${f1(daily('dsl',day))}・灯油${f1(daily('ker',day))}kL</small></h3><div class="cards">`;
+    html+=list.map(o=>{
+      const sum=P.reduce((a,p)=>a+o.ord[p.k],0);
+      if(!sum&&!o.note.length)return `<div class="idle"><span>${o.x.n}（${o.x.t%24}時）</span><span>${o.x.mode==='fixed'?'入荷なし':'発注なし'}</span></div>`;
+      const label=o.x.mode==='fixed'?`確定 ${kn(sum)}kL`:o.truck?o.truck[1]:'入れられない';
+      return `<article class="card"><div class="ch"><span class="when"><b>${o.x.n}</b>${o.x.t%24}時ごろ</span><span class="truck">${label}</span></div>
+      <div class="chips">${P.filter(p=>o.ord[p.k]>0).map(p=>`<span class="chip" style="background:${p.c};color:${p.tc}">${p.n} ${kn(o.ord[p.k])}kL</span>`).join('')}</div>
+      <div class="bars">${P.map(p=>{const a=Math.max(0,o.arr[p.k]/cap[p.k]*100),b=Math.max(0,Math.min(100,o.after[p.k]/cap[p.k]*100));return `<div class="br"><span>${p.n}</span><span class="trk"><i class="a" style="width:${b}%;background:${p.c}"></i><i style="width:${Math.min(a,b)}%;background:${p.c}"></i></span><span>${f1(o.arr[p.k])}${o.ord[p.k]?`→${f1(o.after[p.k])}`:''} / ${f1(cap[p.k])}</span></div>`}).join('')}</div>
+      ${o.note.map(n=>`<p class="note">${n}</p>`).join('')}</article>`;
+    }).join('')||'<div class="idle"><span>配送なし</span></div>';
+    html+='</div></div>';
+  }
+  $('days').innerHTML=html;
+  const LN={hi:'ハイオク・',reg:'レギュラー',dsl:'軽油・・・',ker:'灯油・・・'};
+  const lines=o=>P.filter(p=>o.ord[p.k]>0).map(p=>`${LN[p.k]}：${kn(o.ord[p.k])}`).join('\n');
+  lastText=`【${CUR} オーダー】\n\n`+(auto.length?auto.map(o=>{const d=dayDate(o.x.day);return `■${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]}) ${o.x.n}　${kn(tq(o))}kL\n`+lines(o)}).join('\n\n')+`\n\n【合計】${kn(P.reduce((a,p)=>a+sumP(p.k),0))}kL\n`+P.filter(p=>sumP(p.k)>0).map(p=>`${LN[p.k]}：${kn(sumP(p.k))}`).join('\n'):'発注なし');
+}
+
+function renderPrice(){
+  const pr=S.price;$('pdir').value=pr.dir;$('pdate').value=pr.date;$('pdays').value=pr.days;
+  $('pdaysl').hidden=pr.dir!=='up';
+  const D=priceIdx();
+  const E=endIdx();
+  $('pnote').textContent=!pr.dir?'':D===1?'明日から変わるので、明日以降の便は全部新しい値段になります。今回の計算で多め・少なめにできる便がありません（今日の便は確定済みのため）。':D!==null&&pr.dir==='up'&&D-Math.max(1,+pr.days||1)>E?`${md(dayDate(D))}の値上げは計算する期間（〜${md(dayDate(E))}）より後なので、今回の発注は変わりません。`:D===null?'変わる日を入れてください（明日以降）':pr.dir==='up'?(()=>{const a=Math.max(1,D-Math.max(1,+pr.days||1));return `${md(dayDate(D))}に値上げ：${a===D-1?md(dayDate(a)):md(dayDate(a))+'〜'+md(dayDate(D-1))}の便はタンクに入るだけ入れます`})():`${md(dayDate(D))}に値下げ：それまでは足りなくならない最小限にします`;
+}
+function all(){renderPrice();renderEnd();renderFixed();renderCal();renderResult()}
+
+const d=new Date();$('now').value=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+renderTanks();renderSettings();all();
+
+document.addEventListener('input',e=>{
+  const t=e.target,ds=t.dataset,v=t.value,s=S.set;
+  if(t.id==='now'){renderFixed();renderResult();return}
+  if(t.id==='pdir'||t.id==='pdate'||t.id==='pdays'){S.price[{pdir:'dir',pdate:'date',pdays:'days'}[t.id]]=v;save();renderPrice();renderResult();return}
+  if(t.id==='end'){if(v){const[y,m,dd]=v.split('-').map(Number);const i=Math.round((new Date(y,m-1,dd)-base)/864e5);if(i>=1&&i<=60){S.end=v;save();renderEnd();renderCal();renderResult()}}return}
+  if(ds.tank){S.stock[ds.tank]=v;if(S.sample){S.sample=false;$('sampleNote').hidden=true}}
+  else if(ds.fx!==undefined){(S.fixed[ds.fx]=S.fixed[ds.fx]||{})[ds.p]=v}
+  else if(ds.mon){s.mon[ds.mon][+ds.c]=v===''?'':(parseFloat(v)||0)}
+  else if(ds.set){const n=parseFloat(v);if(isFinite(n))s[ds.set]=n}
+  else if(ds.slot!==undefined){const n=parseFloat(v);if(isFinite(n)&&n>=0&&n<24){s.slots[+ds.slot].h=n;renderFixed()}}
+  else if(ds.use!==undefined){s.slots[+ds.use].use=t.checked}
+  else if(ds.share!==undefined){s.shares[+ds.share]=parseFloat(v)||0}
+  else return;
+  save();renderResult();
+});
+$('myOff').addEventListener('change',e=>{S.set.myOff=+e.target.value;save();all()});
+$('cal').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-day]');if(!b)return;
+  const k=b.dataset.day,f=b.dataset.f,cur=b.getAttribute('aria-pressed')==='true';
+  (S.days[k]=S.days[k]||{})[f]=!cur;save();all();
+});
+$('endAuto').addEventListener('click',()=>{S.end=null;save();all()});
+// ✏️ オーダー表の数量・時間帯を手で直す
+const rowVals=k=>{const o=(window._lastOut||[]).find(o=>ovKey(o.x.day,o.x.i)===k);return o?{...o.ord}:{hi:0,reg:0,dsl:0,ker:0}};
+$('ot').addEventListener('change',e=>{
+  const t=e.target,ds=t.dataset;
+  if(ds.ov){const cur=S.ov[ds.ov]||rowVals(ds.ov);cur[ds.p]=Math.max(0,parseFloat(t.value)||0);S.ov[ds.ov]=cur}
+  else if(ds.ovslot){const[dk,oi]=ds.ovslot.split('|'),nk=dk+'|'+t.value;S.ov[nk]=S.ov[ds.ovslot]||rowVals(ds.ovslot);S.ov[ds.ovslot]={hi:0,reg:0,dsl:0,ker:0}}
+  else return;
+  save();renderResult();
+});
+$('ovReset').addEventListener('click',()=>{S.ov={};save();renderResult()});
+$('copy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(lastText);$('copied').textContent='コピーしました'}
+  catch(e){$('copied').textContent=lastText}
+});
+$('reset').addEventListener('click',()=>{S.set=clone(DEF);save();renderSettings();all()});
+
+// ===== スプレッドシートから読み込み（入力アプリと同じGASを使う）=====
+const GAS_URL=CFG.gas;
+const slash=d=>`${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
+let syncTimer=null;
+window.onOrderData=res=>{
+  clearTimeout(syncTimer);
+  if(!res||!res.ok){$('sync').textContent='シートの読み込みに失敗しました（手入力でも使えます）';return}
+  (res.months||[]).forEach(m=>{if(m.gas||m.dsl||m.ker)S.set.mon[m.y+'-'+m.m]=[m.gas,m.dsl,m.ker]});
+  const rows=res.rows||[],today=slash(base),yd=new Date(base);yd.setDate(yd.getDate()-1);const yest=slash(yd);
+  const tr=[...rows].reverse().find(x=>x.date===today),yr=[...rows].reverse().find(x=>x.date===yest);
+  const msg=[];
+  if(tr){if(Array.isArray(tr.stock))TANKS.forEach((t,i)=>S.stock[t.no]=tr.stock[i]);else P.forEach(p=>{const a=(tr.stock||{})[p.k]||[];p.t.forEach((no,i)=>{if(a[i]!=null)S.stock[no]=a[i]})});S.sample=false;if(tr.time)$('now').value=tr.time;msg.push(`今日 ${tr.time||''} の15時在庫を読み込みました`)}
+  else{$('stockd').open=true;const L=rows[rows.length-1];msg.push(`今日の15時報告はまだありません${L?`（最新は${L.date}）`:''}。在庫は手で入れてください`)}
+  if(yr){const k=['hi','reg','dsl','ker'],g=(o,i,p)=>Array.isArray(o)?o[i]:(o||{})[p];S.fixed={1:{},2:{}};k.forEach((p,i)=>{S.fixed[1][p]=(g(yr.am,i,p)||g(yr.day,i,p))||'';S.fixed[2][p]=g(yr.pm,i,p)||''});msg.push('今日のAM・PMの入荷は昨日の報告から入れました')}
+  $('sync').textContent=msg.join('。');
+  save();renderTanks();renderSettings();all();
+};
+async function loadSheet(){
+  $('sync').textContent='シートから読み込み中…';
+  // まずログイン情報を付けずに読む（複数アカウントでも開けるように）
+  try{const r=await fetch(GAS_URL+'?action=order&callback=onOrderData&_t='+Date.now(),{credentials:'omit'});if(r.ok){const t=await r.text();const m=t.match(/^onOrderData\(([\s\S]*)\)\s*$/);if(m){onOrderData(JSON.parse(m[1]));return}}}catch(e){}
+  const old=document.getElementById('jsonp');if(old)old.remove();
+  const sc=document.createElement('script');sc.id='jsonp';
+  sc.src=GAS_URL+'?action=order&callback=onOrderData&_t='+Date.now();
+  sc.onerror=()=>{$('sync').textContent='シートにつながりませんでした（手入力でも使えます）'};
+  clearTimeout(syncTimer);syncTimer=setTimeout(()=>{$('sync').textContent='読み込みに時間がかかっています…'},6000);
+  document.body.appendChild(sc);
+}
+$('reload').addEventListener('click',loadSheet);
+$('storeSel').innerHTML=Object.keys(STORES).map(k=>`<option${k===CUR?' selected':''}>${k}</option>`).join('');
+document.title=CUR+' 発注計算';
+$('storeSel').addEventListener('change',e=>{try{localStorage.setItem('order-store',e.target.value)}catch(x){}location.reload()});
+$('line').addEventListener('click',()=>{location.href='line://msg/text/'+encodeURIComponent(lastText)});
+
+// ===== 全店舗オーダーフォーム（lorry.html）に送る =====
+const LORRY_URL="https://script.google.com/macros/s/AKfycbz1JqwrvXylNkA2GW6pVOrH16QYckITZkxf84e40kzJaUq9AdyvWQkZzJ0zFr1Q_pNlBA/exec";
+const MY_STORE=CUR;
+const lorry=async params=>{
+  const q=Object.entries(params).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
+  const r=await fetch(LORRY_URL+'?'+q+'&_t='+Date.now(),{credentials:'omit'});
+  if(!r.ok)throw '通信エラー';return r.json();
+};
+$('toForm').addEventListener('click',async()=>{
+  const out=(window._lastOut||[]).filter(o=>o.x.mode==='auto'&&o.truck);
+  if(!out.length){$('copied').textContent='送るオーダーがありません';return}
+  // 同じ日・同じ時間帯の2台目以降は「PM#2」として送る（フォーム側と同じ決まり）
+  const cnt={},rows=out.map(o=>{
+    const date=slash(dayDate(o.x.day)),b=date+'|'+o.x.n;cnt[b]=(cnt[b]||0)+1;
+    return {date,slot:cnt[b]>1?o.x.n+'#'+cnt[b]:o.x.n,hi:o.ord.hi,reg:o.ord.reg,dsl:o.ord.dsl,ker:o.ord.ker};
+  });
+  const first=rows[0].date,last=rows[rows.length-1].date;
+  if(!confirm(`${MY_STORE}のオーダー（${rows.length}便）を全店舗オーダーフォームに送ります。\n同じ期間に前に送った分は、この内容に置き換わります。`))return;
+  const btn=$('toForm');btn.disabled=true;btn.textContent='⌛️ 送信中…';
+  try{
+    // 同じ期間に前に送っていて、今回なくなった便は削除する
+    const now=await lorry({action:'list',from:first});
+    const keys=new Set(rows.map(r=>r.date+'|'+r.slot));
+    (now.rows||[]).forEach(x=>{
+      const d=String(x.date);
+      if(x.store===MY_STORE&&d>=first&&d<=last&&!keys.has(d+'|'+x.slot))rows.push({date:d,slot:x.slot,hi:0,reg:0,dsl:0,ker:0});
+    });
+    const res=await lorry({action:'save',data:JSON.stringify({store:MY_STORE,rows,memo:''})});
+    if(!res||!res.ok)throw (res&&res.error)||'保存に失敗しました';
+    $('copied').innerHTML='✅ フォームに送りました。<a href="lorry.html#list" style="color:var(--accd);font-weight:700">全店舗の一覧を見る</a>';
+  }catch(err){$('copied').textContent='送れませんでした：'+err}
+  finally{btn.disabled=false;btn.textContent='📮 全店舗オーダーフォームに送る'}
+});
+loadSheet();
+}
+</script>
+</body>
+</html>
