@@ -181,6 +181,7 @@
         </div>
         <div class="form-group"><label>朝のハイオク</label><input type="number" step="any" id="m_sales_hiok" class="nav-input" enterkeyhint="next"></div>
         <div class="form-group"><label>朝のレギュラー</label><input type="number" step="any" id="m_sales_reg" class="nav-input" enterkeyhint="next"></div>
+        <div class="form-group"><label>朝のガソリン計</label><input type="number" step="any" id="m_sales_gas" class="nav-input" enterkeyhint="next"></div>
         <div class="form-group"><label>朝の軽油</label><input type="number" step="any" id="m_sales_keiyu" class="nav-input" enterkeyhint="next"></div>
         <div class="form-group"><label>朝の灯油</label><input type="number" step="any" id="m_sales_toyu" class="nav-input" enterkeyhint="next"></div>
       </div>
@@ -437,6 +438,7 @@
           } else if (mode === "morning-sales") {
             if (d.m_sales_hiok !== undefined) document.getElementById("m_sales_hiok").value = d.m_sales_hiok;
             if (d.m_sales_reg !== undefined) document.getElementById("m_sales_reg").value = d.m_sales_reg;
+            if (d.m_sales_gas !== undefined) document.getElementById("m_sales_gas").value = d.m_sales_gas;
             if (d.m_sales_keiyu !== undefined) document.getElementById("m_sales_keiyu").value = d.m_sales_keiyu;
             if (d.m_sales_toyu !== undefined) document.getElementById("m_sales_toyu").value = d.m_sales_toyu;
           } else if (mode === "receipt-15h") {
@@ -451,7 +453,7 @@
             if (d.cum_toyu !== undefined) document.getElementById("cum_toyu").value = d.cum_toyu;
             calcTotal();
           }
-          alert("✅ 読み取りが完了しました！内容を確認してください。");
+          alert("✅ 読み取りが完了しました！内容を確認してください。" + (mode === "morning-sales" ? checkMorningGasTotal() : ""));
         } else {
           alert("⚠️ 読み取り結果が取得できませんでした。\n" + JSON.stringify(dataRes));
         }
@@ -891,6 +893,18 @@ ${todayLorryBlock}${todayLorryVal}`;
         alert("送信失敗: 電波状況を確認してください。");
       });
     });
+
+    // 📷 朝販売の読み取り確認：ハイオク＋レギュラー ≒ ガソリン計 になっているか
+    function checkMorningGasTotal() {
+      const h = parseFloat(document.getElementById("m_sales_hiok").value);
+      const r = parseFloat(document.getElementById("m_sales_reg").value);
+      const g = parseFloat(document.getElementById("m_sales_gas").value);
+      if (isNaN(h) || isNaN(r) || isNaN(g)) return "";
+      if (Math.abs(h + r - g) > 1) {
+        return "\n\n⚠️ ハイオク＋レギュラー（" + (Math.round((h + r) * 100) / 100) + "）とガソリン計（" + g + "）が合いません。読み間違いがないか確認してください。";
+      }
+      return "";
+    }
 
     function v(id) {
       const el = document.getElementById(id);
